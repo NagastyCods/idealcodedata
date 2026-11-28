@@ -10,7 +10,7 @@ const AUTH_EXPIRY_KEY = 'idealdata_expires_at';
 const MAINTENANCE_NOTICE = 'This bundle is currently unavailable.';
 
 function isMaintenanceBlockedCarrier(carrier) {
-  return false;
+  return carrier === 'MTN';
 }
 
 const state = {
@@ -161,7 +161,10 @@ function renderBundles(bundles) {
 
   if (!visibleBundles || visibleBundles.length === 0) {
     el.emptyState.classList.remove('hidden');
-    el.emptyState.textContent = 'No bundles found for the selected filters.';
+    const selectedCarrier = el.carrierFilter?.value || '';
+    el.emptyState.textContent = isMaintenanceBlockedCarrier(selectedCarrier)
+      ? 'MTN bundles are temporarily unavailable.'
+      : 'No bundles found for the selected filters.';
     el.bundlesGrid.innerHTML = '';
     el.bundlesGrid.appendChild(el.emptyState);
     return;

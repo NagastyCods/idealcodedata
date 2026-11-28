@@ -36,7 +36,7 @@ const PASSWORD_RESET_TTL_MS = 1000 * 60 * 60;
 const AUTH_RATE_LIMITS = new Map();
 
 function isCarrierBlocked(carrier) {
-  return false;
+  return carrier === 'MTN';
 }
 
 function isStrongPassword(password) {
@@ -502,7 +502,7 @@ app.get('/api/bundles', async (req, res) => {
     if (validity) query.validity = new RegExp(validity, 'i');
 
     const bundles = await Bundle.find(query);
-    res.json(bundles);
+    res.json(bundles.filter((bundle) => !isCarrierBlocked(bundle.carrier)));
   } catch (err) {
     res.status(500).json({ error: 'Failed to load bundles' });
   }
@@ -1127,6 +1127,10 @@ app.post('/api/payment/initialize', async (req, res) => {
       return res.status(400).json({ error: 'Order already processed' });
     }
 
+    if ((order.items || []).some((item) => isCarrierBlocked(item.carrier))) {
+      return res.status(403).json({ error: MAINTENANCE_NOTICE });
+    }
+
     // use trusted total from database instead of value supplied by client
     const amountToCharge = Math.round(order.total * 100);
 
@@ -1198,6 +1202,10 @@ app.post('/api/payment/wallet', verifyToken, async (req, res) => {
 
     if (order.status !== 'pending_payment') {
       return res.status(400).json({ error: 'Order is not awaiting payment' });
+    }
+
+    if ((order.items || []).some((item) => isCarrierBlocked(item.carrier))) {
+      return res.status(403).json({ error: MAINTENANCE_NOTICE });
     }
 
     const total = Number(order.total || 0);
