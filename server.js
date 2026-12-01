@@ -35,8 +35,8 @@ const LOGIN_LOCK_WINDOW_MS = 1000 * 60 * 15;
 const PASSWORD_RESET_TTL_MS = 1000 * 60 * 60;
 const AUTH_RATE_LIMITS = new Map();
 
-function isCarrierBlocked(carrier) {
-  return carrier === 'MTN';
+function isCarrierBlocked(_carrier) {
+  return false;
 }
 
 function isStrongPassword(password) {
