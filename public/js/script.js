@@ -10,6 +10,8 @@ const AUTH_EXPIRY_KEY = 'idealdata_expires_at';
 const MAINTENANCE_NOTICE = 'This bundle is currently unavailable.';
 
 function isMaintenanceBlockedCarrier(_carrier) {
+  // to set MTN as blocked, uncomment the following line:
+  // if (_carrier === 'MTN') return true;
   return false;
 }
 

@@ -36,6 +36,9 @@ const PASSWORD_RESET_TTL_MS = 1000 * 60 * 60;
 const AUTH_RATE_LIMITS = new Map();
 
 function isCarrierBlocked(_carrier) {
+
+  // to set MTN as blocked, uncomment the following line:
+  // if (_carrier === 'MTN') return true;
   return false;
 }
 
